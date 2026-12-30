@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Monthly Performance Reports</title>
+<style>
+:root{--bg:#fff;--ink:#2b1a0e;--brand:#5d300f;--soft:#fff7d9;--line:#e4d6c3}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#1c140e;--ink:#f6ecdd;--brand:#d9a878;--soft:#34261a;--line:#4a3827}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+header{background:var(--soft);border-bottom:4px solid var(--brand);padding:16px}
+h1{margin:0;font-size:1.4rem;color:var(--brand)}
+main{max-width:900px;margin:auto;padding:16px}
+nav a{display:inline-block;margin:0 12px 8px 0;color:var(--brand)}
+nav a[aria-current]{font-weight:700;text-decoration-thickness:3px}
+.cards{display:flex;flex-wrap:wrap;gap:12px}
+.card{flex:1 1 180px;border-top:4px solid var(--brand);background:var(--soft);padding:12px}
+.card b{display:block;font-size:1.6rem}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{border:1px solid var(--line);padding:8px;text-align:right}
+th:first-child,td:first-child{text-align:left}
+th{background:var(--soft)}
+</style>
+</head>
+<body>
+<header><h1>Monthly performance reports</h1>Sample figures only</header>
+<main>
+<nav id="months"></nav>
+<h2 id="title"></h2>
+<div class="cards" id="cards"></div>
+<h3>By country (USD)</h3>
+<div class="scroll"><table id="table"></table></div>
+<p id="files"></p>
+</main>
+<script>
+// Add a new block here each month. Rows: country, disbursed, loan book, revenue
+const DATA = {
+  "2026-04": [["Country A",120000,300000,45000],["Country B",90000,210000,32000]],
+  "2026-05": [["Country A",135000,320000,48000],["Country B",85000,205000,30000]]
+};
+const money = n => "$" + n.toLocaleString("en-US");
+function show(){
+  const keys = Object.keys(DATA).sort().reverse();
+  const key = DATA[location.hash.slice(1)] ? location.hash.slice(1) : keys[0];
+  const name = k => new Date(k + "-15").toLocaleString("en-GB",{month:"long",year:"numeric"});
+  const rows = DATA[key];
+  const total = i => rows.reduce((s,r) => s + r[i], 0);
+  months.innerHTML = keys.map(k => `<a href="#${k}" ${k===key?'aria-current="page"':""}>${name(k)}</a>`).join("");
+  title.textContent = name(key);
+  cards.innerHTML = ["Total disbursed","Loan book","Revenue"]
+    .map((l,i) => `<div class="card"><b>${money(total(i+1))}</b>${l}</div>`).join("");
+  table.innerHTML = "<tr><th>Country</th><th>Disbursed</th><th>Loan book</th><th>Revenue</th></tr>" +
+    rows.map(r => `<tr><td>${r[0]}</td>${r.slice(1).map(v => `<td>${money(v)}</td>`).join("")}</tr>`).join("");
+  files.innerHTML = `<a href="reports/${key}.pdf">Download PDF</a> &nbsp; <a href="reports/${key}.pptx">Download PowerPoint</a>`;
+}
+addEventListener("hashchange", show);
+show();
+</script>
+</body>
+</html>
